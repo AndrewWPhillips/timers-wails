@@ -29,8 +29,7 @@ Specifically, the features I have always wanted is to be able to:
 
 ### What's New
 
-* Settings icon on the title bar
-* General settings in separate dialog from presets
+* Settings and Alarm buttons on the title bar
 * simple reordering of presets by dragging
 * Always On Top option in the windows menu
 
