@@ -20,18 +20,18 @@ Specifically, the features I have always wanted is to be able to:
 * simply and quickly start a new timer
 * have any number of timers running simultaneously
 * configure any number of named presets
-* have timers resume after program/OS restart
 * make it obvious when a timer has finished
 * but alarms must NEVER interrupt, (no "bring to front")
 
 ![Screen Shot showing timers running](./screen_shot.png)
 
-There are other features that Claude added or made it easy to add:
+## Addition History
 
-* built-in alarm sound can be overridden using a sound file
-* click and drag with the mouse to quickly set hour/min/sec values 
-* you can assign a different progress bar colour for each preset
-* etc
+### Last Release
+
+* make a repeating timer by selecting the "rep" check box at any time
+* show end time as you adjust the controls
+* simplify reorder of presets by dragging
 
 ## Sharing timers between devices
 
@@ -49,7 +49,23 @@ Presets, alarm sounds and other settings stay on each device. Each device append
 `<name>-<id>.jsonl` file in the folder (so the sync tool never has a conflict to resolve), and entries for
 timers idle for more than 100 hours are removed. Keep the devices' clocks accurate (NTP): timers end at an
 absolute time.
-* etc
+
+### Simpler timer start
+
+* just drag with the mouse to quickly set hour/min/sec values
+* on start the name field is automatically selected - so you can quickly change the description 
+
+### Sounds
+
+* silent option - only flashes the title bar and task bar icon
+* built-in alarm sound can be overridden using a sound file
+* choose start and end volume and ramp-up time
+
+### Restart
+
+* all timers resume after program/OS restart
+* option to run on OS start
+* window position is restored after reopen
 
 ## Development
 
