@@ -351,9 +351,14 @@ onUnmounted(() => {
   gap: 0;
 }
 
-[data-platform="windows"] .control,
-[data-platform="windows"] .actions :slotted(button) {
+[data-platform="windows"] .control {
   width: 46px;
+}
+
+/* The app's own buttons are narrower than the window buttons, so a row of
+   them doesn't look spread out. */
+[data-platform="windows"] .actions :slotted(button) {
+  width: 36px;
 }
 
 /* Tints of the text colour, so they suit an accent-coloured bar too. */

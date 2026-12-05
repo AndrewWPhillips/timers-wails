@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
+import AlarmDialog from "./components/AlarmDialog.vue";
+import BellIcon from "./components/BellIcon.vue";
 import CogIcon from "./components/CogIcon.vue";
 import NewTimerForm from "./components/NewTimerForm.vue";
 import PresetBar from "./components/PresetBar.vue";
@@ -38,9 +40,27 @@ const {
   openSettingsFolder,
 } = useTimers();
 
-/** The dialog that is open, if any: Settings (the title bar's cog) or
- *  Presets (the presets' Edit button). Only one at a time. */
-const dialog = ref<"settings" | "presets" | null>(null);
+/** The dialogs that are open, bottom first: Settings (the title bar's cog),
+ *  Alarm (its bell) or Presets (the presets' Edit button). Usually one, but
+ *  Presets' Default Alarm button opens Alarm over it, and closing Alarm goes
+ *  back to Presets with its edits as they were. */
+type Dialog = "settings" | "alarm" | "presets";
+const dialogs = ref<Dialog[]>([]);
+
+function openDialog(d: Dialog): void {
+  if (!dialogs.value.includes(d)) {
+    dialogs.value = [...dialogs.value, d];
+  }
+}
+
+const isOpen = (d: Dialog): boolean => dialogs.value.includes(d);
+
+/** The buttons that open a dialog, in the title bar (or at the top of the
+ *  page where there is no title bar), in order. */
+const dialogButtons = [
+  { dialog: "settings", title: "Settings", icon: CogIcon },
+  { dialog: "alarm", title: "Alarm", icon: BellIcon },
+] as const;
 const cards = ref<HTMLElement | null>(null);
 
 function alarmOptions(): AlarmOptions {
@@ -131,9 +151,10 @@ async function onSave(next: typeof preferences.value): Promise<void> {
   }
 }
 
+/** Closes the top dialog (the one shown), uncovering any below it. */
 function closeDialog(): void {
   stopTest();
-  dialog.value = null;
+  dialogs.value = dialogs.value.slice(0, -1);
 }
 
 /** How long a Test keeps playing once the ramp has reached full volume. */
@@ -145,7 +166,7 @@ let testTimeout: ReturnType<typeof setTimeout> | null = null;
 const testing = ref(false);
 
 /**
- * Plays a preview using whatever is currently on screen in the settings
+ * Plays a preview using whatever is currently on screen in the Alarm
  * dialog, not the last-saved preferences -- otherwise Test would keep
  * previewing stale values until the user hits Save and reopens the dialog.
  * It runs for the whole ramp plus a few seconds so the rise can be heard --
@@ -210,29 +231,33 @@ onUnmounted(() => {
         <!-- Off while a dialog is open: opening another would leave the
              first one's edits neither saved nor cancelled. -->
         <button
+          v-for="b in dialogButtons"
+          :key="b.dialog"
           tabindex="-1"
-          title="Settings"
-          aria-label="Settings"
-          :disabled="dialog !== null"
-          @click="dialog = 'settings'"
+          :title="b.title"
+          :aria-label="b.title"
+          :disabled="dialogs.length > 0"
+          @click="openDialog(b.dialog)"
         >
-          <CogIcon />
+          <component :is="b.icon" />
         </button>
       </template>
     </TitleBar>
 
     <main class="app">
-      <!-- With no title bar (the server build, opened in a browser) the cog
-           sits at the top of the page instead. -->
+      <!-- With no title bar (the server build, opened in a browser) these
+           buttons sit at the top of the page instead. -->
       <div v-if="!platform" class="page-actions">
         <button
+          v-for="b in dialogButtons"
+          :key="b.dialog"
           class="page-action"
-          title="Settings"
-          aria-label="Settings"
-          :disabled="dialog !== null"
-          @click="dialog = 'settings'"
+          :title="b.title"
+          :aria-label="b.title"
+          :disabled="dialogs.length > 0"
+          @click="openDialog(b.dialog)"
         >
-          <CogIcon />
+          <component :is="b.icon" />
         </button>
       </div>
 
@@ -271,11 +296,11 @@ onUnmounted(() => {
       <!-- Below the time controls, which leaves room under them for dragging
            a value down. -->
       <section class="panel">
-        <PresetBar :presets="preferences.presets" @start="startPreset" @edit="dialog = 'presets'" />
+        <PresetBar :presets="preferences.presets" @start="startPreset" @edit="openDialog('presets')" />
       </section>
 
       <SettingsDialog
-        v-if="dialog === 'settings'"
+        v-if="isOpen('settings')"
         :preferences="preferences"
         :pick-sync-folder="pickSyncFolder"
         :open-settings-folder="openSettingsFolder"
@@ -283,9 +308,18 @@ onUnmounted(() => {
         @close="closeDialog"
       />
       <PresetsDialog
-        v-if="dialog === 'presets'"
+        v-if="isOpen('presets')"
         :preferences="preferences"
         :preset-colors="presetColors"
+        :open-settings-folder="openSettingsFolder"
+        @save="onSave"
+        @close="closeDialog"
+        @alarm="openDialog('alarm')"
+      />
+      <!-- After Presets, so it is drawn over it when opened from there. -->
+      <AlarmDialog
+        v-if="isOpen('alarm')"
+        :preferences="preferences"
         :pick-alarm-file="pickAlarmFile"
         :open-settings-folder="openSettingsFolder"
         :testing="testing"
@@ -327,6 +361,7 @@ onUnmounted(() => {
 .page-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 2px;
   margin: -10px -8px -6px 0;
 }
 
