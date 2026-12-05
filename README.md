@@ -27,11 +27,16 @@ Specifically, the features I have always wanted is to be able to:
 
 ## Addition History
 
-### Last Release
+### What's New
+
+* Settings icon on the title bar
+* General settings in separate dialog from presets
+* simple reordering of presets by dragging
+* Always On Top option in the windows menu
+
+### Repeating Timers
 
 * make a repeating timer by selecting the "rep" check box at any time
-* show end time as you adjust the controls
-* simplify reorder of presets by dragging
 
 ## Sharing timers between devices
 
@@ -53,6 +58,7 @@ absolute time.
 ### Simpler timer start
 
 * just drag with the mouse to quickly set hour/min/sec values
+* show end time as you adjust the time controls
 * on start the name field is automatically selected - so you can quickly change the description 
 
 ### Sounds
