@@ -25,6 +25,7 @@ func applySavedBounds(opts *application.WebviewWindowOptions, b *settings.Window
 	if b.Maximised {
 		opts.StartState = application.WindowStateMaximised
 	}
+	opts.AlwaysOnTop = b.AlwaysOnTop
 }
 
 // keepWindowOnScreen centres the window instead if its saved position is no
@@ -149,8 +150,35 @@ type WindowMenuRequest struct {
 // nothing except on Windows.
 func (s *TimerService) ShowWindowMenu(req WindowMenuRequest) {
 	if s.window != nil {
-		showWindowMenu(s.window, req)
+		showWindowMenu(s.window, req, s.isAlwaysOnTop())
 	}
+}
+
+// isAlwaysOnTop reports whether the window is kept above other windows. The
+// saved window settings are the record of it, so it is remembered for the
+// next run along with the window's bounds.
+func (s *TimerService) isAlwaysOnTop() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cfg.Window != nil && s.cfg.Window.AlwaysOnTop
+}
+
+// toggleAlwaysOnTop switches the window between staying above other windows
+// and not. It must not be called on the UI thread: SetAlwaysOnTop waits for it.
+func (s *TimerService) toggleAlwaysOnTop() {
+	if s.window == nil {
+		return
+	}
+	s.mu.Lock()
+	if s.cfg.Window == nil {
+		// First run: no bounds saved yet. rememberWindow fills them in at close.
+		s.cfg.Window = &settings.WindowBounds{}
+	}
+	on := !s.cfg.Window.AlwaysOnTop
+	s.cfg.Window.AlwaysOnTop = on
+	s.mu.Unlock()
+
+	s.window.SetAlwaysOnTop(on)
 }
 
 // TitleBarColours are the colours Windows uses for title bars, as CSS

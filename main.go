@@ -54,6 +54,8 @@ func main() {
 		},
 		Windows: application.WindowsOptions{
 			WebviewUserDataPath: dataDir,
+			// Handles the app's own items in the window menu ("Always on top").
+			WndProcInterceptor: timers.interceptWindowMessage,
 		},
 	})
 

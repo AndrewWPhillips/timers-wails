@@ -72,7 +72,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 				EndsAtMS: 1789000000000, State: timer.StateRunning, CreatedMS: 1788000000000,
 			},
 		},
-		Window: &WindowBounds{X: -1200, Y: 40, Width: 520, Height: 800, Maximised: true},
+		Window: &WindowBounds{X: -1200, Y: 40, Width: 520, Height: 800, Maximised: true, AlwaysOnTop: true},
 		// 80 minutes must come back as 80 minutes, not 1 hour 20.
 		Controls: TimerControls{Hours: 0, Minutes: 80, Seconds: 5},
 	}

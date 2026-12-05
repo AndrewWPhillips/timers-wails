@@ -123,6 +123,9 @@ type WindowBounds struct {
 	Width     int  `json:"width"`
 	Height    int  `json:"height"`
 	Maximised bool `json:"maximised,omitempty"`
+	// AlwaysOnTop keeps the window above other windows (set from the window
+	// menu on Windows).
+	AlwaysOnTop bool `json:"alwaysOnTop,omitempty"`
 }
 
 // Settings is the whole persisted document.
