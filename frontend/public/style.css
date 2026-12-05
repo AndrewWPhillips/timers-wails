@@ -20,6 +20,10 @@
   --danger: #e05260;
   --danger-soft: #34191d;
 
+  /* Set by TitleBar.vue; stays 0 where there is no title bar (the server
+     build in a browser, and mobile). */
+  --titlebar-height: 0px;
+
   color-scheme: dark;
 }
 

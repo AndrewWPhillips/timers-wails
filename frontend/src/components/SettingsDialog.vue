@@ -562,7 +562,9 @@ function clearSound(): void {
 <style scoped>
 .backdrop {
   position: fixed;
-  inset: 0;
+  /* Below the title bar, which must stay usable (drag, close) as a native
+     one would while the dialog is open. */
+  inset: var(--titlebar-height) 0 0 0;
   background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;

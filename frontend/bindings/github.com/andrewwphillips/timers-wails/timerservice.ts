@@ -64,6 +64,14 @@ export function GetTimerControls(): $CancellablePromise<settings$0.TimerControls
 }
 
 /**
+ * GetTitleBarColours returns the system's title bar colours, so the page's
+ * own title bar can match native windows.
+ */
+export function GetTitleBarColours(): $CancellablePromise<$models.TitleBarColours> {
+    return $Call.ByID(438544608);
+}
+
+/**
  * ListTimers returns every timer. The frontend calls this once on mount and
  * then keeps in step through events.
  */
@@ -158,4 +166,12 @@ export function SaveTimerControls(c: settings$0.TimerControls): $CancellableProm
  */
 export function SetTimerRepeat(id: string, repeat: boolean): $CancellablePromise<timer$0.Timer> {
     return $Call.ByID(4012490870, id, repeat);
+}
+
+/**
+ * ShowWindowMenu shows the window menu for the page's own title bar. It does
+ * nothing except on Windows.
+ */
+export function ShowWindowMenu(req: $models.WindowMenuRequest): $CancellablePromise<void> {
+    return $Call.ByID(1505089686, req);
 }

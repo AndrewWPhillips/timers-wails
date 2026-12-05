@@ -9,5 +9,7 @@ export {
 export type {
     ChangedEvent,
     ExpiredEvent,
-    Preferences
+    Preferences,
+    TitleBarColours,
+    WindowMenuRequest
 } from "./models.js";

@@ -50,3 +50,37 @@ export interface Preferences {
      */
     "autostartAvailable": boolean;
 }
+
+/**
+ * TitleBarColours are the colours Windows uses for title bars, as CSS
+ * colours, or "" where the page should keep its own (the user has accent
+ * colours off for title bars, there is no inactive accent, or not Windows).
+ */
+export interface TitleBarColours {
+    "active": string;
+    "inactive": string;
+}
+
+/**
+ * WindowMenuRequest asks for the window menu (Restore, Move, Size, Minimise,
+ * Maximise, Close) that Windows shows for a native title bar. Positions are in
+ * physical pixels relative to the window's client area, which the page fills.
+ */
+export interface WindowMenuRequest {
+    /**
+     * X, Y is where the menu's top-left corner goes.
+     */
+    "x": number;
+    "y": number;
+
+    /**
+     * FromIcon is set when the title bar's icon was clicked; Icon* is then the
+     * icon's area, so a second click on it (a double-click) closes the window,
+     * as on a native title bar.
+     */
+    "fromIcon": boolean;
+    "iconLeft": number;
+    "iconTop": number;
+    "iconRight": number;
+    "iconBottom": number;
+}

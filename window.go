@@ -127,3 +127,42 @@ func (s *TimerService) rememberWindow() {
 	}
 	s.cfg.Window = &next
 }
+
+// WindowMenuRequest asks for the window menu (Restore, Move, Size, Minimise,
+// Maximise, Close) that Windows shows for a native title bar. Positions are in
+// physical pixels relative to the window's client area, which the page fills.
+type WindowMenuRequest struct {
+	// X, Y is where the menu's top-left corner goes.
+	X int `json:"x"`
+	Y int `json:"y"`
+	// FromIcon is set when the title bar's icon was clicked; Icon* is then the
+	// icon's area, so a second click on it (a double-click) closes the window,
+	// as on a native title bar.
+	FromIcon   bool `json:"fromIcon"`
+	IconLeft   int  `json:"iconLeft"`
+	IconTop    int  `json:"iconTop"`
+	IconRight  int  `json:"iconRight"`
+	IconBottom int  `json:"iconBottom"`
+}
+
+// ShowWindowMenu shows the window menu for the page's own title bar. It does
+// nothing except on Windows.
+func (s *TimerService) ShowWindowMenu(req WindowMenuRequest) {
+	if s.window != nil {
+		showWindowMenu(s.window, req)
+	}
+}
+
+// TitleBarColours are the colours Windows uses for title bars, as CSS
+// colours, or "" where the page should keep its own (the user has accent
+// colours off for title bars, there is no inactive accent, or not Windows).
+type TitleBarColours struct {
+	Active   string `json:"active"`
+	Inactive string `json:"inactive"`
+}
+
+// GetTitleBarColours returns the system's title bar colours, so the page's
+// own title bar can match native windows.
+func (s *TimerService) GetTitleBarColours() TitleBarColours {
+	return titleBarColours()
+}

@@ -5,11 +5,14 @@ import NewTimerForm from "./components/NewTimerForm.vue";
 import PresetBar from "./components/PresetBar.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
 import TimerCard from "./components/TimerCard.vue";
+import TitleBar from "./components/TitleBar.vue";
 import { startAlarm, stopAlarm, unlockAudio, type AlarmOptions } from "./composables/useAlarm";
+import { usePlatform } from "./composables/usePlatform";
 import { useTicker } from "./composables/useTicker";
 import { useTimers } from "./composables/useTimers";
 
 const now = useTicker();
+const platform = usePlatform();
 const {
   timers,
   preferences,
@@ -197,96 +200,87 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="app">
-    <header class="top">
-      <h1>Timers</h1>
-      <span v-if="timers.length" class="count">{{ timers.length }} running</span>
-    </header>
+  <div class="window">
+    <TitleBar v-if="platform" :platform="platform" />
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <main class="app">
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-    <!-- Fills the space above the time controls, builds up from the bottom,
-         and scrolls once there are more timers than fit. -->
-    <section ref="cards" class="cards">
-      <TimerCard
-        v-for="timer in timers"
-        :key="timer.id"
-        :ref="(card) => setCardRef(timer.id, card)"
-        :data-timer-id="timer.id"
-        :timer="timer"
-        :now="now"
-        @pause="pause"
-        @resume="resume"
-        @restart="restart"
-        @dismiss="dismiss"
-        @repeat="setRepeat"
-        @rename="rename"
-        @remove="remove"
+      <!-- Fills the space above the time controls, builds up from the bottom,
+           and scrolls once there are more timers than fit. -->
+      <section ref="cards" class="cards">
+        <TimerCard
+          v-for="timer in timers"
+          :key="timer.id"
+          :ref="(card) => setCardRef(timer.id, card)"
+          :data-timer-id="timer.id"
+          :timer="timer"
+          :now="now"
+          @pause="pause"
+          @resume="resume"
+          @restart="restart"
+          @dismiss="dismiss"
+          @repeat="setRepeat"
+          @rename="rename"
+          @remove="remove"
+        />
+
+        <p v-if="!loading && timers.length === 0" class="empty">
+          No timers are running.<br/>
+          Choose a preset using the buttons, OR<br/>
+          click and drag the time controls and select Start.
+        </p>
+      </section>
+
+      <section class="panel">
+        <NewTimerForm @start="startManual" />
+      </section>
+
+      <!-- Below the time controls, which leaves room under them for dragging
+           a value down. -->
+      <section class="panel">
+        <PresetBar :presets="preferences.presets" @start="startPreset" @edit="showSettings = true" />
+      </section>
+
+      <SettingsDialog
+        v-if="showSettings"
+        :preferences="preferences"
+        :preset-colors="presetColors"
+        :pick-alarm-file="pickAlarmFile"
+        :pick-sync-folder="pickSyncFolder"
+        :open-settings-folder="openSettingsFolder"
+        :testing="testing"
+        @save="onSave"
+        @close="closeSettings"
+        @test="testAlarm"
+        @stop-test="stopTest"
       />
-
-      <p v-if="!loading && timers.length === 0" class="empty">
-        No timers are running.<br/>
-        Choose a preset using the buttons, OR<br/>
-        click and drag the time controls and select Start.
-      </p>
-    </section>
-
-    <section class="panel">
-      <NewTimerForm @start="startManual" />
-    </section>
-
-    <!-- Below the time controls, which leaves room under them for dragging
-         a value down. -->
-    <section class="panel">
-      <PresetBar :presets="preferences.presets" @start="startPreset" @edit="showSettings = true" />
-    </section>
-
-    <SettingsDialog
-      v-if="showSettings"
-      :preferences="preferences"
-      :preset-colors="presetColors"
-      :pick-alarm-file="pickAlarmFile"
-      :pick-sync-folder="pickSyncFolder"
-      :open-settings-folder="openSettingsFolder"
-      :testing="testing"
-      @save="onSave"
-      @close="closeSettings"
-      @test="testAlarm"
-      @stop-test="stopTest"
-    />
-  </main>
+    </main>
+  </div>
 </template>
 
 <style scoped>
+/* Exactly the window's height: the title bar (where there is one) on top and
+   the app filling the rest. */
+.window {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .app {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding: 18px 18px 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  /* Exactly the window's height (padding included), so the timer list in the
-     middle takes up whatever is left and scrolls, rather than the page. */
-  height: 100vh;
-}
-
-.top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.count {
-  color: var(--muted);
-  font-size: 0.78rem;
+  /* Whatever height the title bar leaves (padding included), so the timer
+     list in the middle takes up whatever is left and scrolls, rather than
+     the page. */
+  flex: 1;
+  min-height: 0;
 }
 
 .panel {

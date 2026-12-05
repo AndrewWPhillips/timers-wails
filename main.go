@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/andrewwphillips/timers-wails/internal/settings"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -66,6 +67,13 @@ func main() {
 		BackgroundColour:   application.NewRGB(17, 18, 23),
 		URL:                "/",
 		ZoomControlEnabled: true,
+		// The page draws its own title bar (frontend TitleBar.vue) so it can
+		// hold extra buttons. macOS keeps its native traffic lights over a
+		// transparent title bar instead: a frameless Mac window loses them.
+		Frameless: runtime.GOOS != "darwin",
+		Mac: application.MacWindow{
+			TitleBar: application.MacTitleBarHidden,
+		},
 	}
 	applySavedBounds(&opts, saved.Window)
 
