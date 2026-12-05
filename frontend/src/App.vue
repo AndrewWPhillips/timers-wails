@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
+import CogIcon from "./components/CogIcon.vue";
 import NewTimerForm from "./components/NewTimerForm.vue";
 import PresetBar from "./components/PresetBar.vue";
+import PresetsDialog from "./components/PresetsDialog.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
 import TimerCard from "./components/TimerCard.vue";
 import TitleBar from "./components/TitleBar.vue";
@@ -36,7 +38,9 @@ const {
   openSettingsFolder,
 } = useTimers();
 
-const showSettings = ref(false);
+/** The dialog that is open, if any: Settings (the title bar's cog) or
+ *  Presets (the presets' Edit button). Only one at a time. */
+const dialog = ref<"settings" | "presets" | null>(null);
 const cards = ref<HTMLElement | null>(null);
 
 function alarmOptions(): AlarmOptions {
@@ -123,13 +127,13 @@ watch(
 
 async function onSave(next: typeof preferences.value): Promise<void> {
   if (await savePreferences(next)) {
-    closeSettings();
+    closeDialog();
   }
 }
 
-function closeSettings(): void {
+function closeDialog(): void {
   stopTest();
-  showSettings.value = false;
+  dialog.value = null;
 }
 
 /** How long a Test keeps playing once the ramp has reached full volume. */
@@ -201,9 +205,37 @@ onUnmounted(() => {
 
 <template>
   <div class="window">
-    <TitleBar v-if="platform" :platform="platform" />
+    <TitleBar v-if="platform" :platform="platform">
+      <template #actions>
+        <!-- Off while a dialog is open: opening another would leave the
+             first one's edits neither saved nor cancelled. -->
+        <button
+          tabindex="-1"
+          title="Settings"
+          aria-label="Settings"
+          :disabled="dialog !== null"
+          @click="dialog = 'settings'"
+        >
+          <CogIcon />
+        </button>
+      </template>
+    </TitleBar>
 
     <main class="app">
+      <!-- With no title bar (the server build, opened in a browser) the cog
+           sits at the top of the page instead. -->
+      <div v-if="!platform" class="page-actions">
+        <button
+          class="page-action"
+          title="Settings"
+          aria-label="Settings"
+          :disabled="dialog !== null"
+          @click="dialog = 'settings'"
+        >
+          <CogIcon />
+        </button>
+      </div>
+
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
       <!-- Fills the space above the time controls, builds up from the bottom,
@@ -239,19 +271,26 @@ onUnmounted(() => {
       <!-- Below the time controls, which leaves room under them for dragging
            a value down. -->
       <section class="panel">
-        <PresetBar :presets="preferences.presets" @start="startPreset" @edit="showSettings = true" />
+        <PresetBar :presets="preferences.presets" @start="startPreset" @edit="dialog = 'presets'" />
       </section>
 
       <SettingsDialog
-        v-if="showSettings"
+        v-if="dialog === 'settings'"
+        :preferences="preferences"
+        :pick-sync-folder="pickSyncFolder"
+        :open-settings-folder="openSettingsFolder"
+        @save="onSave"
+        @close="closeDialog"
+      />
+      <PresetsDialog
+        v-if="dialog === 'presets'"
         :preferences="preferences"
         :preset-colors="presetColors"
         :pick-alarm-file="pickAlarmFile"
-        :pick-sync-folder="pickSyncFolder"
         :open-settings-folder="openSettingsFolder"
         :testing="testing"
         @save="onSave"
-        @close="closeSettings"
+        @close="closeDialog"
         @test="testAlarm"
         @stop-test="stopTest"
       />
@@ -281,6 +320,42 @@ onUnmounted(() => {
      the page. */
   flex: 1;
   min-height: 0;
+}
+
+/* The page's own row of buttons where there is no title bar to hold them.
+   The negative margin tucks it into the page's top padding. */
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px -8px -6px 0;
+}
+
+.page-action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.page-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.page-action:hover:enabled {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.page-action:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .panel {
